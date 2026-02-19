@@ -1,0 +1,153 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  CUSTOMER
+  WORKSHOP
+  SUPER_ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  READY
+  PICKED_UP
+  CANCELLED
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CONFIRMED
+  CANCELLED
+  NO_SHOW
+  DONE
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(CUSTOMER)
+  createdAt DateTime @default(now())
+
+  workshopStoreId String?
+  workshopStore   Store? @relation("StoreWorkshopUsers", fields: [workshopStoreId], references: [id])
+
+  orders       Order[]
+  appointments Appointment[]
+}
+
+
+
+model Store {
+  id        String   @id @default(cuid())
+  name      String
+  address   String
+  phone     String?
+  lat       Float?
+  lng       Float?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  products     Product[]
+  services     Service[]
+  orders       Order[]
+  appointments Appointment[]
+
+  workshopUsers User[] @relation("StoreWorkshopUsers")
+}
+
+
+
+
+model Product {
+  id        String   @id @default(cuid())
+  storeId   String
+  name      String
+  sku       String?
+  priceCrc  Int
+  stock     Int      @default(0)
+  imageUrl  String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  store      Store       @relation(fields: [storeId], references: [id])
+  orderItems OrderItem[]
+
+  @@index([storeId])
+  @@index([active])
+}
+
+model Order {
+  id        String      @id @default(cuid())
+  userId    String
+  storeId   String
+  number String @unique
+  status    OrderStatus @default(PENDING)
+  totalCrc  Int
+  createdAt DateTime    @default(now())
+
+  user  User        @relation(fields: [userId], references: [id])
+  store Store       @relation(fields: [storeId], references: [id])
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([storeId])
+  @@index([status])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  productId String
+  qty       Int
+  priceCrc  Int
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Service {
+  id        String  @id @default(cuid())
+  storeId   String
+  name      String
+  durationM Int
+  active    Boolean @default(true)
+
+  store        Store         @relation(fields: [storeId], references: [id])
+  appointments Appointment[]
+
+  @@index([storeId])
+  @@index([active])
+}
+
+model Appointment {
+  id        String            @id @default(cuid())
+  userId    String
+  storeId   String
+  serviceId String
+  dateTime  DateTime
+  status    AppointmentStatus @default(BOOKED)
+  notes     String?
+  createdAt DateTime          @default(now())
+
+  user    User    @relation(fields: [userId], references: [id])
+  store   Store   @relation(fields: [storeId], references: [id])
+  service Service @relation(fields: [serviceId], references: [id])
+
+  @@index([userId])
+  @@index([storeId])
+  @@index([serviceId])
+  @@index([dateTime])
+  @@index([status])
+}

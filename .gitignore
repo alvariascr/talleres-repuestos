@@ -1,0 +1,72 @@
+# ===============================
+# Dependencies
+# ===============================
+node_modules/
+api/node_modules/
+web/node_modules/
+
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# ===============================
+# Testing
+# ===============================
+coverage/
+
+# ===============================
+# Next.js (Frontend)
+# ===============================
+.next/
+out/
+build/
+web/.next/
+web/out/
+
+# ===============================
+# Backend (NestJS / Node)
+# ===============================
+api/dist/
+dist/
+
+# ===============================
+# Production
+# ===============================
+build/
+
+# ===============================
+# Environment Variables (NO subir secretos)
+# ===============================
+.env*
+api/.env*
+web/.env*
+
+# ===============================
+# Logs
+# ===============================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ===============================
+# Vercel
+# ===============================
+.vercel
+
+# ===============================
+# TypeScript
+# ===============================
+*.tsbuildinfo
+next-env.d.ts
+
+# ===============================
+# System Files
+# ===============================
+.DS_Store
+Thumbs.db
+*.pem
